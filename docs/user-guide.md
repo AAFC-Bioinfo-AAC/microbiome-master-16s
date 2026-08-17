@@ -33,7 +33,7 @@
 
 ### Default Workflow
 
-![MODULE-QIIME2-DADA2-dag](/resources/images/dag.jpeg "Dafault Workflow Overview")
+![MODULE-ALL-dag](/resources/images/rule_graph_all.png "Workflow Overview")
 
 
 ---
