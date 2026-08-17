@@ -1,8 +1,6 @@
 <!-- omit in toc -->
 # MICROBIOME-MASTER 16S - USER GUIDE
 
-> ℹ️ *Feel free to adjust this template to suit your needs, while ensuring that all information necessary for reproducibility is included. See instructions (👉 in italics) and example content provided under each section header below.*
-
 ---
 
 <!-- omit in toc -->
@@ -29,7 +27,7 @@
 
 ## Overview
 
-**Microbiome-Master ITS** is a custom, easy-to-use, modular pipeline for processing raw ITS amplicons into ASVs and generating base visualizations/statistical analyses using Snakemake, QIIME2, DADA2, etc.
+**Microbiome-Master 16S** is a custom, easy-to-use, modular pipeline for processing raw ITS amplicons into ASVs and generating base visualizations/statistical analyses using Snakemake, QIIME2, DADA2, etc.
 
 ### Default Workflow
 
