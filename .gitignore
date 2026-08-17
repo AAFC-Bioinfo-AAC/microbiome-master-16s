@@ -6,8 +6,8 @@
 #.*
 # #!.*/
 
-data/raw/
-data/mapping/ArchiveFiles
+data/raw/*.fastq.gz
+data/mapping/ArchiveFiles/
 data/process/
 ref/
 results/

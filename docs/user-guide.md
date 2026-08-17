@@ -33,7 +33,7 @@
 
 ### Default Workflow
 
-![MODULE-ALL-dag](/resources/images/rule_graph_all.png "Workflow Overview")
+![MODULE-ALL-dag](/resources/images/rule_graph_all.jpeg "Workflow Overview")
 
 
 ---
