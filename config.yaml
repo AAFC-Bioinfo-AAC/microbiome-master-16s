@@ -1,0 +1,240 @@
+#######################################################################################
+#######################################################################################
+######                                                                           ######
+######                          MICROBIOME MASTER v.0.2                           ######
+######                   Microbial Ecology Group (AAFC-Harrow)                   ######
+######                16S rRNA gene Amplicon Processing Pipeline                 ######
+######                                                                           ######
+###### ------------------------------------------------------------------------- ######
+######                            Configuration File                             ######
+###### ------------------------------------------------------------------------- ######
+######                                                                           ######
+###### Author:        Brent Seuradge (brent.seuradge@agr.gc.ca)                  ######
+######                                                                           ######
+###### Contributors:  Lori Phillips (Current; lori.phillips@agr.gc.ca)           ######
+######                Annette Lan (Jan–April 2019)                               ######
+######                Noor Ahmad (Sep–Dec 2025)                                  ######
+######                                                                           ######
+###### Version:       0.2 (2025-09-26)                                           ######
+######                                                                           ######
+###### ------------------------------------------------------------------------- ######
+######                                                                           ######
+#######################################################################################
+#######################################################################################
+
+##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+##### >>>>> INITIAL SET-UP
+##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+# Number of threads to be used by tools where a thread parameter is exposed.
+# (Some tools below also have their own thread settings.)
+st_threads: "20"
+
+# Working directory for the pipeline (use "." for current working directory).
+workdir: "."
+
+# Directory containing raw FASTQ files:
+initial_input_dir: "data/raw"
+
+# Metadata mapping file (QIIME 1-style), used by the custom DADA2 route:
+mapping_file_1: "data/mapping/metadata_mapping_v2.1.txt"
+
+# Metadata mapping file (QIIME 2-style), used by multiple steps:
+mapping_file_2: "data/mapping/metadata_mapping_v2.0.txt"
+
+# Specify input file extension. Supported: .fastq/.fastq.gz or .fq/.fq.gz
+input_file_extension: ".fq"
+
+# Specify filename postfixes for forward/reverse reads:
+input_file_forward_postfix: "R1.fq"
+input_file_reverse_postfix: "R2.fq"
+
+# Name of the QIIME 2 Conda environment to use by default.
+# (Must be installed beforehand.)
+qiime2_env: "qiime2-amplicon-2024.5"
+
+
+##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+##### >>>>> MODULE SELECTION
+##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+module_selection:
+    qiime2_dada2_16S: "FALSE" # GENERATE EXACT SEQUENCE VARIANTS FOR MICROBIOME ANALYSIS USING QIIME2 IMPLEMENTATION OF DADA2
+    custom_dada2_16S: "TRUE"  # GENERATE EXACT SEQUENCE VARIANTS FOR MICROBIOME ANALYSIS USING DADA2 IMPLEMNTATION OUTSIDE OF QIIME2 (RECOMMENDED FOR HIGHLY DIVERSE ENVIRONMENTS LIKE SOILS)
+    qiime_picrust2: "FALSE"   # GENERATE FUNCTIONAL PROFILES BASED ON PHYLOGENETIC INFERENCES
+    grdi_legacy: "FALSE"      # GENERATE OTUS FOR MICROBIOME ANALYSIS USING THE ORIGINAL PHILLIPS LAB GRDI PIPELINE (NO LONGER SUPPORTED)
+
+
+##### ---------------------------------------------------------------------------
+##### >>>>> DADA2 PARAMETER OPTIMIZATION (16S via FIGARO)
+##### ---------------------------------------------------------------------------
+
+# Location of FIGARO
+figaro:
+  repo_dir: "workflow/scripts/figaro"
+  python: "python3"
+
+dada2_param_optimization_16S:
+  enable: TRUE             # master toggle for FIGARO-based optimisation
+  method: "figaro" 
+
+  # Where to read 16S FASTQs from
+  input_dir: "data/raw"
+
+  # FIGARO-specific biological info
+  amplicon_length: 373     # amplicon WITHOUT primers (use expected or longest)
+  forward_primer_length: 19
+  reverse_primer_length: 20
+  min_overlap: 20          # DADA2 usually recommends ~20 nt overlap 
+
+  # Performance / filtering thresholds
+  min_read_retention: 0.60    # reject candidate settings if <60% reads retained
+  max_candidates: 5           # number of top FIGARO candidates to keep
+
+  # Where optimiser outputs go
+  figaro_output_dir: "results/figaro/"
+  figaro_output_json: "results/figaro/trimParameters.json"
+  figaro_params_yaml: "results/figaro/dada2_params.yaml"
+
+
+##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+##### >>>>> MODULE CONFIGURATIONS
+##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+##### ASV Table Generation – Route 1 (qiime2_dada2_16S == TRUE; inside QIIME 2)
+
+# Primer removal and sequence cleanup
+cutadapt:
+    cores: "35"
+    Fprimer: "GTGYCAGCMGCCGCGGTAA"   # 515F
+    Rprimer: "CCGYCAATTYMTTTRAGTTT"  # 926R
+    Minlength: "215"
+    errorrate: "0.1"
+    discard_untrimmed: "TRUE"
+
+# ASV table generation (QIIME 2 DADA2)
+dada2:
+    cores: "35"
+    trunc_q: "2"        # Truncate reads at first base with quality <= trunc_q
+    trunc_len_f: "225"  # Truncate forward reads at this position
+    trunc_len_r: "185"  # Truncate reverse reads at this position
+    min_overlap: 12     # Minimum required overlap for merging F/R reads
+    maxee_f: "2"        # Max expected errors for forward reads
+    maxee_r: "4"        # Max expected errors for reverse reads
+
+    # Pooling method for denoising:
+    # "independent": samples denoised independently
+    # "pseudo": pseudo-pooling (2-pass) increases sensitivity to shared ASVs
+    pooling_method: "pseudo"
+
+    # Chimera detection:
+    # "none":      disabled
+    # "pooled":    pool all reads before chimera detection
+    # "consensus": detect per-sample and remove if found in sufficient fraction
+    chimera_method: "consensus"
+    min_fold_parent_over_abundance: 1   # Minimum parent abundance (fold-change) for calling chimeras
+
+    reads_learn: "100000000"  # Number of reads used to train the error model
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+##### ASV Table Generation – Route 2 (custom_dada2_16S == TRUE; outside QIIME 2)
+
+custom_dada2:
+    cores: "35"
+    trunc_q: "2"             # Truncate at first base with quality <= trunc_q
+    trunc_len_f: "235"
+    trunc_len_r: "200"
+    min_overlap: 12
+    maxee_f: "2"
+    maxee_r: "4"
+    nbases: "100000000"      # Bases used to train the error model
+    max_cosists: 10          # Number of passes to reach error-model consensus
+    randomize_order: TRUE    # If TRUE, draw reads randomly when collecting nbases
+    detect_singletons: TRUE  # If TRUE, keep singletons in ASV identification
+    merge_mismatch: 1        # Allowed mismatches in merging overlaps
+
+    # Pooling method (see comments above)
+    pooling_method: "pseudo"
+
+    # Chimera detection (see comments above)
+    chimera_method: "consensus"
+    min_fold_parent_over_abundance: 1
+    reads_learn: "100000000"
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Databases
+# SILVA controls (read by db_download_silva.sh). Choose version, dataset, and clustering.
+#
+# Version:
+#   - 'latest' auto-detects the newest SILVA release at runtime.
+#   - You can pin a specific release (>= 128): e.g., 138.2, 138.1, 138, 132, 128.
+#
+# Dataset:
+#   - SSURef = small subunit rRNA (16S/18S)
+#   - LSURef = large subunit rRNA (23S/28S)
+#
+# Clustering (version-aware):
+#   - >= 138  : allowed 'none' (unclustered) or 'NR99'
+#   - 132/128 : allowed 90, 94, 97, 99  (NR90/NR94/NR97/NR99 is also accepted)
+
+databases:
+    silva:
+        version: latest       # latest | 138.2 | 138.1 | 138 | 132 | 128
+        dataset: SSURef       # SSURef | LSURef
+        clustering: NR99      # >=138: none|NR99  |  132/128: 90|94|97|99 (NRxx is also OK)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Taxonomy Assignment
+taxonomy:
+    reference_db_type: "silva"   # "silva" or "greengenes"
+    cores: 12                     # Worker processes for classification
+    confidence_threshold: 0.7    # Confidence threshold for limiting taxonomic depth
+    dispatch: "1*n_jobs"         # Number of batches to pre-dispatch (joblib-style)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Phylogenetic method – choose "raxml" or "fasttree".
+# RAxML is computationally intensive on large datasets.
+tree_method: "fasttree"
+
+# Masking parameters (used prior to tree building)
+masking:
+    gap_frequency: 1.0    # Max relative gap frequency allowed per column
+    min_conservation: 0.4 # Min relative frequency of any non-gap character per column
+
+# RAxML settings
+raxml:
+    threads: 35
+    model: "GTRCAT"
+    seed: 1723
+    rbs_seed: 9384
+    n_bootstraps: 10
+    raxml_version: "AVX2"  # SSE3/AVX2 variants can be faster
+
+# FastTree settings
+fasttree:
+    threads: 35
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Rarefaction
+rarefaction_depth: 11973    # Depth used for rarefying in alpha/beta steps
+
+alpha_min_depth: 1          # Minimum rarefaction depth
+alpha_steps: 10             # Number of depths between min and max
+alpha_interations: 10       # (spelling intentional to match pipeline) number of rarefied tables per step
+
+# ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+##### QIIME2-PICRUST
+
+picrust2:
+    picrust2_env: "qiime2-amplicon-2024.5"
+    threads: 10
+    placement_tool: "epa-ng"  # "epa-ng" or "sepp"
+    hiddenstate_method: "mp"  # "mp" or "pic"
+    max_nsti: 1               # Max NSTI; sequences more distant than this are excluded
+    rarefaction_depth: 11973  # Depth to rarefy gene predictions to
