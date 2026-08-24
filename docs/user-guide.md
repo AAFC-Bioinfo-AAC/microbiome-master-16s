@@ -76,9 +76,12 @@ To run the workflow, you simply need **1) metadata mapping file** (linking seque
      conda env create -f  workflow/envs/microbiome-master-0.2.yml
      ```
 
-5. **Download [FUNGuild](https://github.com/UMNFuN/FUNGuild.git)**
-   - Run `git clone https://github.com/UMNFuN/FUNGuild.git workflow/scripts/FUNGuild`
-     - 🚩 *Note* FUNGuild can be downloaded anywhere, just ensure the file paths of main scripts (`FUNGuild.py` and `Guilds_v1.1.py`) are recorded correctly in the `config.yaml` file
+5. **[Optional] Download and install [figaro]([https://github.com/UMNFuN/FUNGuild.git](https://github.com/Zymo-Research/figaro)) within microbiome-master-0.2.yml environment** 
+   1. Run `git clone https://github.com/Zymo-Research/figaro.git workflow/scripts/figaro`
+   2. `cd figaro`
+   3. `pip3 install -r requirements.txt`
+
+- 🚩 *Note* figaro can be downloaded anywhere, just ensure the file path is recorded correctly in the `config.yaml` file. You can also bypass installing figaro if you already know the trim parameters by setting the appropriate directive in the `config.yaml` file.
 
 
 ---
