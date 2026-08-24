@@ -78,7 +78,7 @@ To run the workflow, you simply need **1) metadata mapping file** (linking seque
 
 5. **[Optional] Download and install [figaro]([https://github.com/UMNFuN/FUNGuild.git](https://github.com/Zymo-Research/figaro)) within microbiome-master-0.2.yml environment** 
    1. Run `git clone https://github.com/Zymo-Research/figaro.git workflow/scripts/figaro`
-   2. `cd figaro`
+   2. `cd workflow/scripts/figaro`
    3. `pip3 install -r requirements.txt`
 
 - 🚩 *Note* figaro can be downloaded anywhere, just ensure the file path is recorded correctly in the `config.yaml` file. You can also bypass installing figaro if you already know the trim parameters by setting the appropriate directive in the `config.yaml` file.
