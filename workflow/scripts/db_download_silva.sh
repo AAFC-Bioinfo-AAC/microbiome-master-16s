@@ -242,7 +242,8 @@ elif (( major == 132 )) || (( major == 128 )); then
     NR90) rep="90" ;;
   esac
 
-  CURRENT_LINK="https://www.arb-silva.de/fileadmin/silva_databases/qiime"
+  #CURRENT_LINK="https://www.arb-silva.de/fileadmin/silva_databases/qiime"
+  CURRENT_LINK="https://ftp.arb-silva.de/qiime/"
 
   if (( major == 128 )); then
     BUNDLE_NAME="Silva_${major}_release.tgz"

@@ -43,11 +43,11 @@ mapping_file_1: "data/mapping/metadata_mapping_v2.1.txt"
 mapping_file_2: "data/mapping/metadata_mapping_v2.0.txt"
 
 # Specify input file extension. Supported: .fastq/.fastq.gz or .fq/.fq.gz
-input_file_extension: ".fq"
+input_file_extension: ".fastq.gz"
 
 # Specify filename postfixes for forward/reverse reads:
-input_file_forward_postfix: "R1.fq"
-input_file_reverse_postfix: "R2.fq"
+input_file_forward_postfix: "R1.fastq.gz"
+input_file_reverse_postfix: "R2.fastq.gz"
 
 # Name of the QIIME 2 Conda environment to use by default.
 # (Must be installed beforehand.)
@@ -75,7 +75,7 @@ figaro:
   python: "python3"
 
 dada2_param_optimization_16S:
-  enable: TRUE             # master toggle for FIGARO-based optimisation
+  enable: FALSE             # master toggle for FIGARO-based optimisation
   method: "figaro" 
 
   # Where to read 16S FASTQs from
@@ -172,6 +172,7 @@ custom_dada2:
 # Version:
 #   - 'latest' auto-detects the newest SILVA release at runtime.
 #   - You can pin a specific release (>= 128): e.g., 138.2, 138.1, 138, 132, 128.
+#   - Note: do not use quotations when specifying values below
 #
 # Dataset:
 #   - SSURef = small subunit rRNA (16S/18S)
@@ -183,7 +184,7 @@ custom_dada2:
 
 databases:
     silva:
-        version: latest       # latest | 138.2 | 138.1 | 138 | 132 | 128
+        version: 138.2        # latest | 138.2 | 138.1 | 138 | 132 | 128 (Note: latest will attempt to find version 144, which isn't released yet)
         dataset: SSURef       # SSURef | LSURef
         clustering: NR99      # >=138: none|NR99  |  132/128: 90|94|97|99 (NRxx is also OK)
 
@@ -222,7 +223,7 @@ fasttree:
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # Rarefaction
-rarefaction_depth: 11973    # Depth used for rarefying in alpha/beta steps
+rarefaction_depth: 10000    # Depth used for rarefying in alpha/beta steps
 
 alpha_min_depth: 1          # Minimum rarefaction depth
 alpha_steps: 10             # Number of depths between min and max
@@ -237,4 +238,4 @@ picrust2:
     placement_tool: "epa-ng"  # "epa-ng" or "sepp"
     hiddenstate_method: "mp"  # "mp" or "pic"
     max_nsti: 1               # Max NSTI; sequences more distant than this are excluded
-    rarefaction_depth: 11973  # Depth to rarefy gene predictions to
+    rarefaction_depth: 10000  # Depth to rarefy gene predictions to

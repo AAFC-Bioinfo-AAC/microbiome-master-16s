@@ -6,6 +6,7 @@
 #.*
 # #!.*/
 
+log.txt
 data/raw/*.fastq.gz
 data/mapping/ArchiveFiles/
 data/process/
