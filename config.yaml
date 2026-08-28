@@ -59,8 +59,8 @@ qiime2_env: "qiime2-amplicon-2024.5"
 ##### --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 module_selection:
-    qiime2_dada2_16S: "FALSE" # GENERATE EXACT SEQUENCE VARIANTS FOR MICROBIOME ANALYSIS USING QIIME2 IMPLEMENTATION OF DADA2
-    custom_dada2_16S: "TRUE"  # GENERATE EXACT SEQUENCE VARIANTS FOR MICROBIOME ANALYSIS USING DADA2 IMPLEMNTATION OUTSIDE OF QIIME2 (RECOMMENDED FOR HIGHLY DIVERSE ENVIRONMENTS LIKE SOILS)
+    qiime2_dada2_16S: "TRUE" # GENERATE EXACT SEQUENCE VARIANTS FOR MICROBIOME ANALYSIS USING QIIME2 IMPLEMENTATION OF DADA2
+    custom_dada2_16S: "FALSE"  # GENERATE EXACT SEQUENCE VARIANTS FOR MICROBIOME ANALYSIS USING DADA2 IMPLEMNTATION OUTSIDE OF QIIME2 (RECOMMENDED FOR HIGHLY DIVERSE ENVIRONMENTS LIKE SOILS)
     qiime_picrust2: "FALSE"   # GENERATE FUNCTIONAL PROFILES BASED ON PHYLOGENETIC INFERENCES
     grdi_legacy: "FALSE"      # GENERATE OTUS FOR MICROBIOME ANALYSIS USING THE ORIGINAL PHILLIPS LAB GRDI PIPELINE (NO LONGER SUPPORTED)
 
@@ -75,7 +75,7 @@ figaro:
   python: "python3"
 
 dada2_param_optimization_16S:
-  enable: FALSE             # master toggle for FIGARO-based optimisation
+  enable: TRUE             # master toggle for FIGARO-based optimisation
   method: "figaro" 
 
   # Where to read 16S FASTQs from

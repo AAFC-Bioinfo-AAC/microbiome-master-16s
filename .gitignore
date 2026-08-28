@@ -13,7 +13,7 @@ data/process/
 ref/
 results/
 checkpoint/
-workflow/scripts/figaro/*
+workflow/scripts/figaro/
 workflow/scripts/ArchiveFiles/
 workflow/rules/ArchiveFiles/
 workflow/dags/ArchiveFiles/
