@@ -27,7 +27,7 @@
 
 ## Overview
 
-**Microbiome-Master 16S** is a custom, easy-to-use, modular pipeline for processing raw ITS amplicons into ASVs and generating base visualizations/statistical analyses using Snakemake, QIIME2, DADA2, etc.
+**Microbiome-Master 16S** is a custom, easy-to-use, modular pipeline for processing raw 16S amplicons into ASVs and generating base visualizations/statistical analyses using Snakemake, QIIME2, DADA2, etc.
 
 ### Default Workflow
 
@@ -57,7 +57,7 @@ To run the workflow, you simply need **1) metadata mapping file** (linking seque
 1. **Clone/copy this repository to your computer**
    - Navigate to the directory where you want the project to live and run:
       ```bash
-      git clone https://github.com/AAFC-Bioinfo-AAC/microbiome-master-its.git
+      git clone https://github.com/AAFC-Bioinfo-AAC/microbiome-master-16s.git
       ```
     > :triangular_flag_on_post: *Note! You can also use the "clone" button located on the top of this page.*
 
@@ -77,7 +77,7 @@ To run the workflow, you simply need **1) metadata mapping file** (linking seque
      ```
 
 5. **[Optional] Download and install [figaro]([https://github.com/UMNFuN/FUNGuild.git](https://github.com/Zymo-Research/figaro)) within microbiome-master-0.2.yml environment** 
-   1. Run `git clone https://github.com/Zymo-Research/figaro.git workflow/scripts/figaro`
+   1. From the main directory, run `git clone https://github.com/Zymo-Research/figaro.git workflow/scripts/figaro`
    2. `cd workflow/scripts/figaro`
    3. `pip3 install -r requirements.txt`
 
@@ -89,17 +89,29 @@ To run the workflow, you simply need **1) metadata mapping file** (linking seque
 ## Setup Instructions
 
 1. **Create a metadata mapping file**
-    - Update the QIIME2 formatted `data/mapping/metadata_mapping.txt` file and ensure sequence file prefixes correspond to the correct sample IDs.
+    - Update the QIIME2 formatted `data/mapping/metadata_mapping_v<>.txt` file and ensure sequence file prefixes correspond to the correct sample IDs.
+      - There are 2 versions of the mapping files and have minor differences. Follow the templates and update the files with your information based on the `module` you are running:
+      
+      **Table 1: Mapping file versions required for each module:**
+      | module `qiime2_dada2_16S` | module `custom_dada2_16S` | module `qiime_picrust2` | module `grdi_legacy` |
+      | --- | --- | --- | --- |
+      | ✔️ v2.0 | ✔️ v2.0 | ✖️ v2.0 | ✔️ v2.0 |
+      | ✖️ v2.1 | ✔️ v2.1 | ✔️ v2.1 | ✖️ v2.1 |
+      
+      > 🚩 *Note:* that these mapping files will be consolidated in future releases so only 1 will need to be updated
+
     - For information on how to format mapping (manifest) see **[here](https://use.qiime2.org/en/2026.4/references/metadata/)**.
     - Include as much metadata, including physicochemistry data, as possible.
       - 🚩 *Important!* This file must be in **tab-separated format**.
       - 🚩 Often there are invalid characters or spaces in data entries that will cause certain scripts to break. **Check the mapping file carefully to avoid headaches :cry:**
 
-2. **Update `config.yaml` file**
+3. **Update `config.yaml` file**
     - Update this file with the relevant information and preferences for your analysis.
       - The DADA2 trimming and denoising parameters should be optimized for your amplicon. This may require trying different combinations of parameters **(Do NOT rely on the default values)**
         - Good strategy (especially for large datasets) is to try various parameters on a smaller subset of your data to assess read loss/retention
             > **Tip!** check `data/process/qiime-dada2-module/denoising_stats/dada2_report.html` for a quick assessment of the dada2 output after completion of the step in the workflow
+    - Additionally, the pipeline includes automatic dada2 parameter optimization using **[figaro](https://github.com/Zymo-Research/figaro)** by specifying this setting in the config file.
+      > **It is still highly recommended to check the denoising outputs and ensure that they optimal for your dataset.**  
     - Other notes:
       - All paths can be relative or absolute.
       - If not specified, default values will be used
