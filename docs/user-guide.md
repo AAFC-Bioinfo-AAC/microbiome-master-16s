@@ -60,28 +60,26 @@ To run the workflow, you simply need **1) metadata mapping file** (linking seque
       git clone https://github.com/AAFC-Bioinfo-AAC/microbiome-master-16s.git
       ```
 
-   ***Note:*** You can also use the "clone" button located on the top of the main page of this repository*
+   ***Note:*** You can also use the "clone" button located on the top of the main page of this repository
 
 
-2. **Install conda, QIIME 2 (2024.5), and create the pipeline environment**
+2. **Install conda and the QIIME 2 (2024.5) environment**
    - Once you have a working command line environment, install conda following the instructions **[here](https://www.anaconda.com/docs/getting-started/miniconda/install/overview)**.
    - Install **QIIME 2 2024.5** following the official **[QIIME 2 installation guide](https://docs.qiime2.org/2024.5/install/)**.
      
-   ***Note:*** this workflow was tested on the QIIME2 2024.5 release but will probably work with newer versions. New QIIME2 versions will be tested soon!
+   ***Note:*** this workflow was tested on the *QIIME2 2024.5 release* but will probably work with newer versions. New QIIME2 versions will be tested soon!
 
 
-3. **Install Microbiome-Master working conda environment**
+3. **Install Microbiome-Master-0.2 working environment**
    - Set conda channel priority:
-     ```bash
-      conda config --set channel_priority flexible
-      ```
+     ```bash conda config --set channel_priority flexible```
    - Create the main pipeline environment using the YAML file in `envs/`:
-     ```bash
-     conda env create -f  workflow/envs/microbiome-master-0.2.yml
-     ```
-**Optional**
+     ```bash conda env create -f  workflow/envs/microbiome-master-0.2.yml```
 
-a) **If using modules `qiime2_dada2_16S` or `custom_dada2_16S`, download and install [figaro](https://github.com/Zymo-Research/figaro) for automatic denoising parameter optimization** 
+
+**<ins>Optional</ins>**
+
+a) **If using modules `qiime2_dada2_16S` or `custom_dada2_16S`, you can download and install [figaro](https://github.com/Zymo-Research/figaro) for automatic denoising parameter detection** 
    1. From the main directory, run `git clone https://github.com/Zymo-Research/figaro.git workflow/scripts/figaro`
    2. `cd workflow/scripts/figaro`
    3. `pip3 install -r requirements.txt`
@@ -92,7 +90,8 @@ a) **If using modules `qiime2_dada2_16S` or `custom_dada2_16S`, download and ins
 b) **If using module `qiime_picrust2` (prediction of microbial functional profiles), download and install [q2-picrust2](https://old-library.qiime2.org/plugins/q2-picrust2/13/)** 
    1. Activate your `QIIME2 2024.5` conda environment
    2. Run `conda install q2-picrust2=2024.5 -c conda-forge -c bioconda -c picrust`
-   3. Dectivate your `QIIME2 2024.5` conda environment and reactivate the `microbiome-master-0.2` environment and proceed with the steps below.
+   3. Dectivate your `QIIME2 2024.5` conda environment and reactivate the `microbiome-master-0.2` environment and proceed with the Setup Instructions below.
+
    > ***Alternatively*** you can use any conda environment that contains the qiime2 implementation of PICRUSt2, just be sure to update the environment name under the "QIIME2-PICRUST" section in the `config.yaml` file
 
    > ***Note:*** for information on the **PICRUSt2** workflow and algorithm see [here](https://huttenhower.sph.harvard.edu/picrust/). For limitations of this approach, see [here](https://github.com/picrust/picrust2/wiki/Key-Limitations).
@@ -127,14 +126,12 @@ b) **If using module `qiime_picrust2` (prediction of microbial functional profil
         - Good strategy (especially for large datasets) is to try various parameters on a smaller subset of your data to assess read loss/retention
         - *Tip!* check `data/process/qiime-dada2-module/denoising_stats/dada2_report.html` for a quick assessment of the dada2 output after completion of the step in the workflow
 
-    - Additionally, the pipeline includes automatic dada2 parameter optimization using **[figaro](https://github.com/Zymo-Research/figaro)** by specifying this setting in the config file.
-  
-    - ***Note:*** It is still highly recommended to check the denoising outputs and ensure that they optimal for your dataset.**
+    - Additionally, the pipeline includes automatic dada2 parameter optimization using **[figaro](https://github.com/Zymo-Research/figaro)** by downloading/installing (see above) and specifying this setting in the config file.
    
     - Other notes:
       - All paths can be relative or absolute.
       - If not specified, default values will be used
-      - ***Important!*** Ensure that **raw uncompressed or compressed fastq** files are either directly placed in `data/raw` or are symlinked to this location*
+      - ***Important!*** Ensure that **raw uncompressed or compressed fastq** files are either directly placed in `data/raw` or are symlinked to this location
 
 ---
 
@@ -143,7 +140,7 @@ b) **If using module `qiime_picrust2` (prediction of microbial functional profil
 1. **Activate the `microbiome-master-0.2` conda environment**
    - ```conda activate microbiome-master-0.2```
 
-2. **Navigate to the repository folder**
+2. **Navigate to the parent repository folder**
 
 3. Optional: **Run a dry-run of the workflow**
    - ```snakemake --snakefile microbiome-master-16s.smk --use-conda --cores <desired-cores> --dry-run```
@@ -151,6 +148,7 @@ b) **If using module `qiime_picrust2` (prediction of microbial functional profil
 
 4. **Run workflow**
    - ```snakemake --snakefile microbiome-master-16s.smk --use-conda --cores <desired-cores> |& tee -a log.txt```
+   -  You can omit `|& tee -a log.txt`. Instead check `.snakemake/log/` for log files
    
 *Notes:*
 - Ensure adequate disk space for temporary and output files.
